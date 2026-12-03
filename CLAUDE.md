@@ -9,7 +9,7 @@ Per the README: it's a static HTML page whose only job is to send people to the 
 **OrbitNEXUS** (formerly "Supply Chain Smart Tools", renamed 3 Dec 2026) is a landing portal for **Supply Chain Operations** at Li & Fung / NeoTangent. Users open the page and find the right automation, agent or dashboard by searching for a task or browsing by module. Each tool card's **Open** button launches the live tool in a new tab.
 
 - Owner: Sankalp Khanna (Assistant Manager, Business Operations).
-- **One self-contained HTML file**: inline CSS and JS, no build step. The only external request is the Inter font from Google Fonts (requested by Sankalp; the page falls back to Segoe UI or the system font if it can't load). All logos, the favicon and the two blank Excel request forms are embedded as base64 (the file is about 430 KB, most of it the request forms).
+- **One self-contained HTML file**: inline CSS and JS, no build step. The only external request is the Inter font from Google Fonts (requested by Sankalp; the page falls back to Segoe UI or the system font if it can't load). All logos, the favicon and the three blank Excel request forms are embedded as base64 (the file is about 640 KB, most of it the request forms).
 - Keep it single-file unless asked otherwise. The page also has to work inside sandboxed previewers (see "Known gotchas").
 - The `<meta name="MSRAI_Label_…_AI_Disclosure" content="Made with AI">` tag came with the original file. Keep it.
 
@@ -61,11 +61,13 @@ Some tools have no web app: users email a filled Excel form to GTS RPA (`GTSRPA@
 |---|---|---|---|
 | `accrual` | RPA Monthly Accrual | Auto accrual request form.xlsx | `Auto accrual request/<User>/<YYYYMMDD>/<Seq>` (per the RPA manual) |
 | `amend` | RPA Case Amendment | RPA Request Template - Case Amendement & PO addition v.73.xlsx | `[RPA BULK]/<User>/<YYYYMMDD>/<Seq>` |
+| `relink` | Invoice Detach & Relink | RPA - Auto-detach and relink shipment item - Request Form (User Fill in) V5.xlsx | `DETACH/…` or `RELINK/<User>/<YYYYMMDD>/<Seq>` (per the form's instructions) |
 
 Field kinds:
 - `user`: the email prefix, stored in `scst.user`.
 - `seq`: the request number for today, auto-incremented per tool in `scst.seq.<key>`.
 - `text`: free text.
+- `choice`: a drop-down (Detach & Relink request type).
 
 The embedded forms are **blank copies**:
 - The originals people send around contain real invoices and shipments, so they must never be embedded.
@@ -84,7 +86,9 @@ The embedded forms are **blank copies**:
 | | RPA Case Amendment | – | email request (`request:'amend'`) |
 | Shipping & Invoicing (`shipping`, blue) | OrbitMatch | orbitmatch | https://shipbill-validation.neotangent.com/ |
 | | L/C Review Agent | – | https://aiportal.lfapps.net/agents/chat/new/7ff3b1ae-3095-4e61-acb7-d28a65723933?agentId=agent_01MnuwkDPN57FvFM5YjuZ3EQ&type=Claude+Agent |
+| | CASE 1 Invoicing & DMS | – | http://10.240.56.226/sco-tools/case1-dms/ (internal) |
 | | RPA Monthly Accrual | – | email request (`request:'accrual'`) |
+| | Invoice Detach & Relink | – | email request (`request:'relink'`) |
 | | Shipment Track & Trace | – | http://172.16.216.221:8000/ (internal: office network or VPN only) |
 | Traceability (`trace`, green) | FSC Traceability | – | http://172.16.216.221:8888/dashboard (internal) |
 | Dashboards (`dash`, purple) | OrbitFlow Dashboard | orbitflow | https://orbit-dashboard-434949040110.asia-southeast1.run.app/orbitflow |
@@ -100,7 +104,8 @@ Product notes (useful for descriptions):
 
 Decisions so far:
 - "Oritflow" in the original file was a typo for OrbitFlow.
-- **Removed on request:** CN/DN Automation, Case 1 Invoicing & DMS, Invoice Reactivation (also its "Invoice Detach & Relink" email-request version, dropped 3 Dec 2026), and the standalone "Orbit Dashboard" link.
+- **Removed on request:** CN/DN Automation and the standalone "Orbit Dashboard" link.
+- **Re-added by Roger (3 Dec 2026):** **CASE 1 Invoicing & DMS** (internal URL) and **Invoice Detach & Relink** (email request; replaces the earlier "Invoice Reactivation" idea). Both had been removed earlier.
 - **Renamed:** Monthly Accrual → RPA Monthly Accrual → Manual Monthly Accrual → back to **RPA Monthly Accrual** (confirmed 3 Dec 2026). It is now an email request; "manual accrual" stays as a search tag.
 - **Removed on request (3 Dec 2026):** the "Portal" label above Home in the sidebar, and the whole "Browse by module" section on the home page (modules are reached from the sidebar).
 - OrbitDuty briefly had its own "Customs & Tax" module. It now sits under General, per the spreadsheet.
