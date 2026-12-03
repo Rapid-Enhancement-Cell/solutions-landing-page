@@ -9,7 +9,7 @@ Per the README: it's a static HTML page whose only job is to send people to the 
 **OrbitNEXUS** (formerly "Supply Chain Smart Tools", renamed 3 Dec 2026) is a landing portal for **Supply Chain Operations** at Li & Fung / NeoTangent. Users open the page and find the right automation, agent or dashboard by searching for a task or browsing by module. Each tool card's **Open** button launches the live tool in a new tab.
 
 - Owner: Sankalp Khanna (Assistant Manager, Business Operations).
-- **One self-contained HTML file**: inline CSS and JS, no build step. The only external request is the Inter font from Google Fonts (requested by Sankalp; the page falls back to Segoe UI or the system font if it can't load). All logos and the favicon are embedded as base64 data URIs (the file is about 129 KB, most of it logos).
+- **One self-contained HTML file**: inline CSS and JS, no build step. The only external request is the Inter font from Google Fonts (requested by Sankalp; the page falls back to Segoe UI or the system font if it can't load). All logos, the favicon and the two blank Excel request forms are embedded as base64 (the file is about 430 KB, most of it the request forms).
 - Keep it single-file unless asked otherwise. The page also has to work inside sandboxed previewers (see "Known gotchas").
 - The `<meta name="MSRAI_Label_…_AI_Disclosure" content="Made with AI">` tag came with the original file. Keep it.
 
@@ -36,6 +36,7 @@ Tool = {
   logo?,         // key into LOGOS: shows the product logo instead of the name text
   icon,          // key into P; used when there's no logo
   url,           // '' = not configured: Open shows a "link not configured" dialog
+  request?,      // key into REQUESTS: Open shows the request-by-email dialog instead of a link
   status,        // 'live' | 'pilot' | 'dev' | '' (blank hides the badge)
   desc, tags[]   // tags are extra search keywords; only the first 4 show on the card
 }
@@ -45,7 +46,31 @@ DEFAULT_PINS = ['OrbitMatch', 'FSC Traceability']
 CONTACT = { name: 'Business Operations', email: '' }  // a blank email shows a "not configured" dialog
 ```
 
-**Renaming a tool resets anyone's pins and recents for it**, because they're stored by name.
+**Renaming a tool resets anyone's pins and recents for it**, because they're stored by name. Tool names must be unique: `byName` returns the first match.
+
+### Request-by-email tools (`REQUESTS`)
+
+Some tools have no web app: users email a filled Excel form to GTS RPA (`GTSRPA@NeoTangent.com`). These tools set `request:'<key>'`, and Open shows a 3-step dialog:
+1. Download the blank form, which is embedded in a `<script type="text/plain" id="tpl-…">` block and served via a `data:` URI.
+2. Enter details, with a live subject preview.
+3. **Open email in Outlook** builds a `mailto:` with the recipient, subject and body. The user attaches the form manually.
+
+`.eml` downloads are blocked by the corporate Edge policy (`DownloadRestrictions=1`), and `mailto:` can't carry attachments.
+
+| Key | Tool | Form | Subject |
+|---|---|---|---|
+| `accrual` | RPA Monthly Accrual | Auto accrual request form.xlsx | `Auto accrual request/<User>/<YYYYMMDD>/<Seq>` (per the RPA manual) |
+| `amend` | RPA Case Amendment | RPA Request Template - Case Amendement & PO addition v.73.xlsx | `[RPA BULK]/<User>/<YYYYMMDD>/<Seq>` |
+
+Field kinds:
+- `user`: the email prefix, stored in `scst.user`.
+- `seq`: the request number for today, auto-incremented per tool in `scst.seq.<key>`.
+- `text`: free text.
+
+The embedded forms are **blank copies**:
+- The originals people send around contain real invoices and shipments, so they must never be embedded.
+- To replace a form, base64-encode the blank `.xlsx` and paste it into its `tpl-…` block.
+- Don't re-save a form with openpyxl, because that strips the drop-down validations. Edit the XML inside the file instead.
 
 ## Current inventory (matches Sankalp's hierarchy spreadsheet)
 
@@ -56,10 +81,10 @@ CONTACT = { name: 'Business Operations', email: '' }  // a blank email shows a "
 | Order Management (`order`, teal) | OrbitFlow | orbitflow | https://orbitflow.neotangent.com/ |
 | | Supplier/Factory Onboarding | – | https://n8n-1.lfapps.net/form/4fc25807-d515-4887-b3ce-cbec399a3e85 (n8n form) |
 | | QC Platform | – | https://logging-platform-434949040110.asia-southeast1.run.app/ |
-| | RPA Case Amendment | – | **missing** |
+| | RPA Case Amendment | – | email request (`request:'amend'`) |
 | Shipping & Invoicing (`shipping`, blue) | OrbitMatch | orbitmatch | https://shipbill-validation.neotangent.com/ |
 | | L/C Review Agent | – | https://aiportal.lfapps.net/agents/chat/new/7ff3b1ae-3095-4e61-acb7-d28a65723933?agentId=agent_01MnuwkDPN57FvFM5YjuZ3EQ&type=Claude+Agent |
-| | RPA Monthly Accrual | – | **missing** |
+| | RPA Monthly Accrual | – | email request (`request:'accrual'`) |
 | | Shipment Track & Trace | – | http://172.16.216.221:8000/ (internal: office network or VPN only) |
 | Traceability (`trace`, green) | FSC Traceability | – | http://172.16.216.221:8888/dashboard (internal) |
 | Dashboards (`dash`, purple) | OrbitFlow Dashboard | orbitflow | https://orbit-dashboard-434949040110.asia-southeast1.run.app/orbitflow |
@@ -75,8 +100,8 @@ Product notes (useful for descriptions):
 
 Decisions so far:
 - "Oritflow" in the original file was a typo for OrbitFlow.
-- **Removed on request:** CN/DN Automation, Case 1 Invoicing & DMS, Invoice Reactivation, and the standalone "Orbit Dashboard" link.
-- **Renamed:** Monthly Accrual → RPA Monthly Accrual → Manual Monthly Accrual → back to **RPA Monthly Accrual** (confirmed 3 Dec 2026).
+- **Removed on request:** CN/DN Automation, Case 1 Invoicing & DMS, Invoice Reactivation (also its "Invoice Detach & Relink" email-request version, dropped 3 Dec 2026), and the standalone "Orbit Dashboard" link.
+- **Renamed:** Monthly Accrual → RPA Monthly Accrual → Manual Monthly Accrual → back to **RPA Monthly Accrual** (confirmed 3 Dec 2026). It is now an email request; "manual accrual" stays as a search tag.
 - **Removed on request (3 Dec 2026):** the "Portal" label above Home in the sidebar, and the whole "Browse by module" section on the home page (modules are reached from the sidebar).
 - OrbitDuty briefly had its own "Customs & Tax" module. It now sits under General, per the spreadsheet.
 - Old URLs that are now dashboard sub-paths: the QC Platform tool link (`logging-platform…`) is correct as is.
@@ -137,7 +162,8 @@ How the roles were assigned:
 
 ## Open items
 
-1. URLs for **RPA Case Amendment** and **RPA Monthly Accrual**.
+1. ~~URLs for RPA Case Amendment and RPA Monthly Accrual~~. These are now email-request dialogs (see `REQUESTS`). Still to do:
+   - Confirm the `[RPA BULK]/…` subject with GTS RPA.
 2. `CONTACT.email`: the team mailbox for the "Can't find what you need?" box. Ideas that were offered but not built:
    - a separate mailto subject for each request type (new tool, broken link, access)
    - a "Report an issue" link on every card that prefills the tool's name
