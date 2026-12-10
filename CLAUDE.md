@@ -1,6 +1,8 @@
 # OrbitNEXUS — project knowledge base
 
-Context for working on the landing page. In this repo the page is **`index.html`** (earlier drafts called it `supply-chain-smart-tools.html`). Last updated 3 Dec 2026.
+Context for working on the landing page. In this repo the page is **`index.html`** (earlier drafts called it `supply-chain-smart-tools.html`). Last updated 10 Dec 2026.
+
+**Design source (since 10 Dec 2026):** the Figma file "Orbit UI Theme 1.0 2026 (Inhouse)", page "Demo Dashboard", section **OrbitNEXUS-Revised** (fileKey `QCSyw8smguUV5VUln0LPp2`; Home frame `64762:11738`, Basic Tools frame `64762:10724`). Sankalp has a View seat, which is enough for reading it through the Figma MCP. Note that the screenshot tool refuses without edit access, but `get_design_context` works. The design's text is placeholder in places (e.g. the OrbitFLOW card carries the Orbit PDF description, and the contact box button says "View all updates"); the page keeps its own content.
 
 Per the README: it's a static HTML page whose only job is to send people to the right solution. Keep it simple (K.I.S.S.) and don't add complexity.
 
@@ -9,7 +11,7 @@ Per the README: it's a static HTML page whose only job is to send people to the 
 **OrbitNEXUS** (formerly "Supply Chain Smart Tools", renamed 3 Dec 2026) is a landing portal for **Supply Chain Operations** at Li & Fung / NeoTangent. Users open the page and find the right automation, agent or dashboard by searching for a task or browsing by module. Each tool card's **Open** button launches the live tool in a new tab.
 
 - Owner: Sankalp Khanna (Assistant Manager, Business Operations).
-- **One self-contained HTML file**: inline CSS and JS, no build step. The only external request is the Inter font from Google Fonts (requested by Sankalp; the page falls back to Segoe UI or the system font if it can't load). All logos, the favicon and the three blank Excel request forms are embedded as base64 (the file is about 640 KB, most of it the request forms).
+- **One self-contained HTML file**: inline CSS and JS, no build step. The only external request is the Inter font from Google Fonts (requested by Sankalp; the page falls back to Segoe UI or the system font if it can't load). The Orbit product logos, tool avatars, the favicon and the three blank Excel request forms are embedded as base64 data URIs; the NeoTangent logo and the OrbitNEXUS wordmark are inline SVGs taken from Figma (the file is about 775 KB: most of it is the three blank Excel request forms, then logos and icon paths).
 - Keep it single-file unless asked otherwise. The page also has to work inside sandboxed previewers (see "Known gotchas").
 - The `<meta name="MSRAI_Label_…_AI_Disclosure" content="Made with AI">` tag came with the original file. Keep it.
 
@@ -17,31 +19,31 @@ Per the README: it's a static HTML page whose only job is to send people to the 
 
 1. `<head>`: the favicon (the NeoTangent mark as an SVG data URI), the Google Fonts `<link>`s for Inter, and an early inline `<script>` sets `data-theme` on `<html>` before first paint, so the page doesn't flash the wrong theme.
 2. `<style>`:
-   1. **Raw palette:** variables named after the brand PDF (`--gray-200`, `--teal-500`, …). Components never use these directly.
-   2. **Semantic tokens:** `--bg-canvas`, `--text-strong`, `--brand`, `--border`, `--acc-<colour>-bg/fg` and so on. The dark-mode overrides live under `:root[data-theme=dark]`.
-   3. Component CSS, then responsive breakpoints at 1180px and 760px.
-3. Markup: header (NeoTangent logo, title, search, theme toggle), `.layout` grid with `nav#nav`, `main#main` and `aside` (announcements and contact), and a `dialog#dialog`.
+   1. **Raw palette:** variables named after the Figma theme (`--gray-200`, `--teal-500`, `--green-500`, …). Components never use these directly.
+   2. **Semantic tokens:** `--bg-canvas`, `--bg-home`, `--bg-chrome`, `--text-heading`, `--brand`, `--cta`, `--nav-active-bg/fg`, `--badge-border/fg` and so on. The dark-mode overrides live under `:root[data-theme=dark]`.
+   3. Buttons (`.btn-brand`, `.btn-cta`, `.btn-outline`, `.icon-btn`), the shell, page components, then responsive breakpoints at 1180px and 760px.
+3. Markup: `.shell` grid = `.sidebar` (NeoTangent logo, collapse button, `nav#nav`) | `.right` (`header.navbar` with the OrbitNEXUS wordmark, search, help and theme buttons; then `.content` = `main#main` + `aside.updates` with announcements and contact), plus a `dialog#dialog`.
 4. `<script>`:
    1. **CONFIGURATION block:** `CONTACT`, `MODULES`, `DEFAULT_PINS`, `INTENTS`. This is where content edits go.
    2. `LOGOS`: product logo data URIs (light and dark variants, plus aspect `ratio`).
-   3. `P`: inline SVG icon paths, rendered through `icon(key)`.
+   3. `FI`: icons from the Figma file as `[viewBox, paths]`, drawn in `currentColor` so they follow the theme. `P`: stroke icons for tools Figma has no icon for. `icon(key)` checks `FI` first, then `P`.
    4. State, rendering (`navHTML`, `card`, `logo`, `row`, `homeView`, `moduleView`, `analyticsView`, `searchView`, `render`) and actions.
 
 ## Configuration schema
 
 ```js
-MODULES = [{ id, name, icon, accent, desc, tools: [Tool] }]
+MODULES = [{ id, name, icon, desc, tools: [Tool] }]   // icon: key into FI/P, shown in the sidebar
 Tool = {
   name,          // unique; also the key for pins and recents
   logo?,         // key into LOGOS: shows the product logo instead of the name text
-  icon,          // key into P; used when there's no logo
+  avatar?,       // key into AVATARS: 48px round tool art (SVG from Figma's per-tool icon frames)
+  icon,          // key into FI/P; fallback in a green circle when there's no logo or avatar
   url,           // '' = not configured: Open shows a "link not configured" dialog
   request?,      // key into REQUESTS: Open shows the request-by-email dialog instead of a link
   status,        // 'live' | 'pilot' | 'dev' | '' (blank hides the badge)
   desc, tags[]   // tags are extra search keywords; only the first 4 show on the card
 }
-accent: 'teal' | 'blue' | 'green' | 'purple' | 'orange'
-INTENTS = [[label, searchQuery]]   // shortcut chips on the home page
+INTENTS = [[label, searchQuery, icon]]   // green shortcut buttons on the home page
 DEFAULT_PINS = ['OrbitMatch', 'FSC Traceability']
 CONTACT = { name: 'Business Operations', email: '' }  // a blank email shows a "not configured" dialog
 ```
@@ -76,24 +78,24 @@ The embedded forms are **blank copies**:
 
 ## Current inventory (matches Sankalp's hierarchy spreadsheet)
 
-| Module (id, accent) | Tool | Logo | URL |
+| Module (id) | Tool | Logo | URL |
 |---|---|---|---|
-| General (`general`, orange) | Orbit PDF | orbitpdf | https://orbitpdf.neotangent.com/ |
+| Basic Tools (`general`) | Orbit PDF | orbitpdf | https://orbitpdf.neotangent.com/ |
 | | OrbitDuty | orbitduty | https://orbitduty.neotangent.com/ |
-| Order Management (`order`, teal) | OrbitFlow | orbitflow | https://orbitflow.neotangent.com/ |
+| Order Management (`order`) | OrbitFlow | orbitflow | https://orbitflow.neotangent.com/ |
 | | Supplier/Factory Onboarding | – | https://n8n-1.lfapps.net/form/4fc25807-d515-4887-b3ce-cbec399a3e85 (n8n form) |
-| | QC Platform | – | https://logging-platform-434949040110.asia-southeast1.run.app/ |
+| | QC Platform | crosscheck | https://logging-platform-434949040110.asia-southeast1.run.app/ |
 | | RPA Case Amendment | – | email request (`request:'amend'`) |
-| Shipping & Invoicing (`shipping`, blue) | OrbitMatch | orbitmatch | https://shipbill-validation.neotangent.com/ |
+| Shipping & Invoicing (`shipping`) | OrbitMatch | orbitmatch | https://shipbill-validation.neotangent.com/ |
 | | L/C Review Agent | – | https://aiportal.lfapps.net/agents/chat/new/7ff3b1ae-3095-4e61-acb7-d28a65723933?agentId=agent_01MnuwkDPN57FvFM5YjuZ3EQ&type=Claude+Agent |
 | | CASE 1 Invoicing & DMS | – | http://10.240.56.226/sco-tools/case1-dms/ (internal) |
 | | RPA Monthly Accrual | – | email request (`request:'accrual'`) |
 | | Invoice Detach & Relink | – | email request (`request:'relink'`) |
 | | Shipment Track & Trace | – | http://172.16.216.221:8000/ (internal: office network or VPN only) |
-| Traceability (`trace`, green) | FSC Traceability | – | http://172.16.216.221:8888/dashboard (internal) |
-| Dashboards (`dash`, purple) | OrbitFlow Dashboard | orbitflow | https://orbit-dashboard-434949040110.asia-southeast1.run.app/orbitflow |
+| Traceability (`trace`) | FSC Traceability | – | http://172.16.216.221:8888/dashboard (internal) |
+| Dashboards (`dash`) | OrbitFlow Dashboard | orbitflow | https://orbit-dashboard-434949040110.asia-southeast1.run.app/orbitflow |
 | | OrbitMatch Dashboard | orbitmatch | …/orbitmatch |
-| | QC Platform Dashboard | – | …/miles |
+| | QC Platform Dashboard | crosscheck | …/miles |
 | | Orbit PDF Dashboard | orbitpdf | …/orbitpdf |
 
 Product notes (useful for descriptions):
@@ -109,6 +111,8 @@ Decisions so far:
 - **Renamed:** Monthly Accrual → RPA Monthly Accrual → Manual Monthly Accrual → back to **RPA Monthly Accrual** (confirmed 3 Dec 2026). It is now an email request; "manual accrual" stays as a search tag.
 - **Removed on request (3 Dec 2026):** the "Portal" label above Home in the sidebar, and the whole "Browse by module" section on the home page (modules are reached from the sidebar).
 - OrbitDuty briefly had its own "Customs & Tax" module. It now sits under General, per the spreadsheet.
+- **Restyled to the Figma "OrbitNEXUS-Revised" frames (10 Dec 2026).** Along with it: "General" is now labelled **Basic Tools** (the id stays `general`, so links and pins still work); per-module accent colours were dropped (every module badge is the same green outline); the sidebar count badges were dropped; a **?** help button (usage dialog) and a sidebar collapse button were added, as in the design.
+- **Cross-check against every OrbitNEXUS-Revised frame (10 Dec 2026):** QC Platform and its dashboard use the **CrossCheck** logo; non-logo tools use per-tool avatar SVGs (`AVATARS`: supplier, rpa-case, lc-review, accrual, track-trace, fsc); tool titles are Gray 700 (Green 700 when pinned); cards keep their own heights; the grid is at most 3 columns (2 cards fill the row, 1 card is 349px); the collapsed sidebar is 48px with 24px spacers for the labels; Adoption Analytics shows a plain "Management" crumb and an empty-state card. Text for the Order Management and Shipping modules, RPA Case Amendment and RPA Monthly Accrual was taken from the design. The QC dashboard entry was renamed **QC Platform Dashboard** (it shared the name "QC Platform" with the tool, so its Open button launched the wrong URL).
 - Old URLs that are now dashboard sub-paths: the QC Platform tool link (`logging-platform…`) is correct as is.
 
 ## Design system
@@ -117,25 +121,25 @@ The brand palette comes from two PDFs, "Colors Variables" and "Colors Styles". B
 
 - **Neo Teal:** 50 `#E2F1F2`, 100 `#D1E4E6`, 200 `#BFD8DA`, 300 `#AECBCD`, 400 `#7AA5A9`, **500 `#357278` (primary brand)**, 600 `#2A5B60`, 700 `#204448`, 800 `#255055`, 900 `#152E30`
 - **Gray:** 50 `#F9FAFA`, 100 `#F1F1F2`, 200 `#E7E7E8`, 300 `#D3D4D5`, 400 `#ABADAF`, 500 `#7D7F83`, 600 `#52555A`, 700 `#33373D`, 800 `#1D2025`, 900 `#171A1D`
-- **Blue 900 `#132759`:** headings. **Red 600 `#CD202C`:** the logo dot and the red product-name text.
-- Green, Orange, Purple, Cyan and Blue 50/300/700 are used for module accents and status badges. Black is `#0E1012`. There are also the whiteAlpha and blackAlpha scales.
+- **Green:** 50 `#EBFEF6`, 100 `#DBF5EA`, 300 `#68EDC0`, 500 `#08C18F`, 600 `#009D76`, 700 `#007D61`, 800 `#026B54`, **900 `#035141` (headings)**. **Red 600 `#CD202C`:** the logo dot and the red product-name text. Yellow 50 `#FFFEFB` starts the home gradient.
+- Blue 100/800 and Orange 50/700 are used for the announcement tags and status badges. Black is `#0E1012`. There are also the whiteAlpha and blackAlpha scales.
 
-How the roles were assigned:
-- **Light mode:** canvas Gray 50, surfaces white, body text Gray 800, muted text Gray 600, borders Gray 200/300, primary Teal 500 (hover 600, pressed 700).
-- **Dark mode:** canvas Gray 900, surfaces Gray 800, body text Gray 100, primary Teal 300, and accent chips on `whiteAlpha-200` with the colour's 300 shade as foreground.
-- **Header:** white in light mode, black in dark mode. The "OrbitNEXUS" title is 20px with no subtitle under it (the "Supply Chain Operations" subtitle was removed on request, 3 Dec 2026). It uses `--text-brand`: Neo Teal 500 in light mode and Teal 300 in dark mode, because 500 is too dark to read on black.
-- **Font:** Inter (variable font from Google Fonts) with body text at Medium weight (500), then `"Segoe UI", system-ui` as fallbacks. Headings keep their own heavier weights.
+How the roles were assigned (light values come from the Figma frames; Figma has no dark mode, so the dark values are ours):
+- **Light mode:** canvas Gray 50 (Home uses a Yellow 50 → Teal 50 vertical gradient), sidebar, navbar and surfaces white, headings Green 900, body text Gray 800, muted Gray 600, borders Gray 200/300 and blackAlpha-200, primary Teal 500 (Open button, help/theme buttons), call-to-action Green 500 (intent buttons, "View all updates"), active nav item Green 100 with Teal 600 text, module badge Green 500 outline with Green 600 text, tags Gray 200.
+- **Dark mode:** canvas Gray 900 (Home: Gray 900 → Teal 900), sidebar and navbar black, surfaces Gray 800, headings Teal 50, body text Gray 100, primary Teal 300, call-to-action Green 700, badges and accents in Green 300 on `whiteAlpha-200`.
+- **Navbar:** the OrbitNEXUS wordmark (an SVG from Figma: "Orbit" Teal 500, "NEXUS" Green 500; "Orbit" turns Teal 50 in dark mode), then search (4px radius), an outlined **?** button and a solid teal theme button.
+- **Type:** Inter (variable font from Google Fonts), body 14px at Medium (500), then `"Segoe UI", system-ui` as fallbacks. Page titles 36/48 bold, section titles 24/36 bold.
 
 **Logos**
-- **NeoTangent wordmark:** Teal 500 with a Red 600 dot, from a PNG. There's a white variant for dark mode in which the teal pixels become white and the red stays.
+- **NeoTangent wordmark:** an inline SVG from Figma, at the top of the sidebar. Teal 500 (`--logo-ink`, white in dark mode) with a Red 600 dot. It replaced the two PNG variants.
 - **Orbit product logos** (`NT Orbit<NAME>-Green font.svg`, new set since 3 Dec 2026): a small grey "NT" (`#9BB0B2`) above a Teal 500 ring that forms the "O", "rbit" in Teal 500 (the "i" dot is Red 600) and the product name with a red gradient.
   - The dark variant replaces every `fill="#357278"` (the ring and "rbit") with `#E2F1F2`. The grey "NT" stays as it is.
   - They're embedded as `<img src="data:image/svg+xml;base64,…">` rather than inline SVG, because the gradient ids would clash if inlined more than once.
   - Aspect ratios: PDF 715:200, FLOW 861:200, DUTY 846:200, MATCH 964:200.
-  - Heights: 1.9rem on cards (`.plogo-md`) and 1.5rem in the pinned and recent lists (`.plogo-sm`), reduced on request from 2.4rem and 1.9rem.
+  - Heights: 32px on cards (`.plogo-md`) and 24px in the pinned and recent lists (`.plogo-sm`), per the Figma frames.
   - The logo is shown on its own, with no "Dashboard" text after it. The dashboard entries are told apart by the "Dashboards" module label under the logo (decided 3 Dec 2026; the `logoSuffix` option was removed).
 - **Favicon:** `Neo Tangent fav logo green.svg`, the NeoTangent mark in teal gradients.
-- Light and dark variants are swapped with CSS (`.plogo-l` / `.plogo-d`, `.logo-color` / `.logo-white`), driven by `:root[data-theme=dark]`.
+- Product logo variants are swapped with CSS (`.plogo-l` / `.plogo-d`), driven by `:root[data-theme=dark]`. The two inline SVG logos are recoloured through CSS variables instead.
 
 ## Behaviour
 
@@ -145,7 +149,7 @@ How the roles were assigned:
   - Matches are highlighted with `<mark>`. Tools with a logo can't highlight their name.
   - Press `/` to focus the search box and `Esc` to clear it.
 - **Pins and recents:**
-  - Stored in `localStorage` under `scst.pins` and `scst.recents`. The theme goes in `scst.theme`.
+  - Stored in `localStorage` under `scst.pins` and `scst.recents`. The theme goes in `scst.theme`, and the collapsed-sidebar state in `scst.navCollapsed`.
   - The `store` helper wraps every read and write in try/catch.
   - `MAX_PINS` and `MAX_RECENTS` are both 5. Pinning a sixth tool shows a "Pin limit reached" dialog. Stored lists that are longer get cut to 5 on load.
 - **Storage keys** keep the old `scst.` prefix from the "Supply Chain Smart Tools" name. Don't rename them, or everyone loses their pins, recents and theme.
@@ -163,7 +167,8 @@ How the roles were assigned:
 - **Storage keys keep the old `scst.` prefix** from the "Supply Chain Smart Tools" name. Don't rename them, or everyone loses their pins, recents and theme.
 - `http://172.16.x.x` links only work inside the corporate network.
 - A `mailto:` link can prefill `subject`, `cc`, `bcc` and `body` (URL-encoded, with `%0D%0A` for line breaks). It's plain text only, gets unreliable past roughly 2,000 characters, and needs a default mail client.
-- The `scale` icon in `P` is unused; it's left over from the old Customs & Tax module.
+- Some Figma icons are 14px and some 16px; `icon()` uses each one's own viewBox, and CSS sets the size.
+- When re-syncing from Figma: download assets with `curl`, then convert them (fills → `currentColor`) rather than linking the temporary `figma.com/api/mcp/asset/…` URLs, which expire after 7 days.
 
 ## Open items
 
@@ -174,7 +179,7 @@ How the roles were assigned:
    - a "Report an issue" link on every card that prefills the tool's name
 3. A real description for Orbit PDF. The other non-Orbit descriptions were inferred from tool names, so they're worth confirming.
 4. Real announcements to replace the samples, and `status` values for tools if wanted.
-5. No logo yet for the QC Platform Dashboard; it falls back to the chart icon.
+5. Nothing outstanding from the Figma cross-check: CASE 1 Invoicing & DMS and Invoice Detach & Relink are on the page (Roger's commits) and use their Figma avatars.
 
 ## Testing approach used
 
