@@ -873,6 +873,8 @@ document.addEventListener('keydown', e => {
   if(e.key === 'Escape' && document.activeElement === search && search.value){ search.value = ''; render(); }
 });
 addEventListener('hashchange', render);
+// The OrbitNEXUS wordmark always goes Home and clears any search, even when already on Home.
+document.querySelector('.wordmark').addEventListener('click', e => { e.preventDefault(); go('home'); });
 
 /* Collapsible sidebar (icons only), remembered per browser */
 const shell = $('shell'), collapseBtn = $('collapse');
