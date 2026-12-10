@@ -205,6 +205,7 @@ main:focus{outline:none}
 .hero h2{font-size:36px;line-height:48px;font-weight:700;color:var(--text-heading)}
 .hero p{margin:0;max-width:704px;font-size:14px;line-height:24px;color:var(--text-muted)}
 .pill{display:inline-block;padding:1px 3px;border-radius:100px;background:var(--brand);color:var(--text-on-brand);font-size:12px;line-height:16px;font-weight:500}
+.pill-lg{padding:4px 12px;margin-bottom:8px;font-size:14px;line-height:20px;font-weight:600}
 .crumb{display:flex;align-items:center;font-size:14px;line-height:24px}
 .crumb button{padding:0;border:0;background:none;color:var(--crumb);font-weight:600}
 .crumb button:hover{text-decoration:underline;text-underline-offset:2px}
@@ -555,7 +556,6 @@ const INTENTS = [
   ['Check shipping documents','OrbitMatch','s-truck'], ['Track a shipment','tracking','s-pin'],
   ['Review an L/C','letter of credit','s-doc'], ['Look up a tariff or tax rate','tariff','s-flag'],
   ['Onboard a supplier','onboarding','s-plus'], ['Create a sales order','sales order','s-folder'],
-  ['Trace FSC material','FSC','s-docsearch'],
 ];
 
 /* Product logos (light + dark variants; dark lightens the "orbit" text) */
@@ -676,7 +676,7 @@ function homeView(){
   const pinned = pins.map(byName).filter(Boolean);
   const recent = recents.map(r => ({ t:byName(r.name), at:r.at })).filter(r => r.t).slice(0, MAX_RECENTS);
   return `<div class="hero">
-      <span class="pill">Supply Chain Operations</span>
+      <span class="pill pill-lg">Supply Chain Operations</span>
       <h2>Intelligent work. Connected teams.</h2>
       <p>Find the tools that make your work easier.</p>
     </div>
