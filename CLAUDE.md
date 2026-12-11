@@ -82,6 +82,7 @@ The embedded forms are **blank copies**:
 |---|---|---|---|
 | Basic Tools (`general`) | Orbit PDF | orbitpdf | https://orbitpdf.neotangent.com/ |
 | | OrbitDuty | orbitduty | https://orbitduty.neotangent.com/ |
+| | RollForward | rollforward | https://orbit-admin.neotangent.com/ |
 | Order Management (`order`) | OrbitFlow | orbitflow | https://orbitflow.neotangent.com/ |
 | | Supplier/Factory Onboarding | – | https://n8n-1.lfapps.net/form/4fc25807-d515-4887-b3ce-cbec399a3e85 (n8n form) |
 | | QC Platform | crosscheck | https://logging-platform-434949040110.asia-southeast1.run.app/ |
@@ -113,6 +114,7 @@ Decisions so far:
 - OrbitDuty briefly had its own "Customs & Tax" module. It now sits under General, per the spreadsheet.
 - **Restyled to the Figma "OrbitNEXUS-Revised" frames (10 Dec 2026).** Along with it: "General" is now labelled **Basic Tools** (the id stays `general`, so links and pins still work); per-module accent colours were dropped (every module badge is the same green outline); the sidebar count badges were dropped; a **?** help button (usage dialog) and a sidebar collapse button were added, as in the design.
 - **Cross-check against every OrbitNEXUS-Revised frame (10 Dec 2026):** QC Platform and its dashboard use the **CrossCheck** logo; non-logo tools use per-tool avatar SVGs (`AVATARS`: supplier, rpa-case, lc-review, accrual, track-trace, fsc); tool titles are Gray 700 (Green 700 when pinned); cards keep their own heights; the grid is at most 3 columns (2 cards fill the row, 1 card is 349px); the collapsed sidebar is 48px with 24px spacers for the labels; Adoption Analytics shows a plain "Management" crumb and an empty-state card. Text for the Order Management and Shipping modules, RPA Case Amendment and RPA Monthly Accrual was taken from the design. The QC dashboard entry was renamed **QC Platform Dashboard** (it shared the name "QC Platform" with the tool, so its Open button launched the wrong URL).
+- **RollForward added under Basic Tools (11 Dec 2026)** from the two Basic Tools frames (`64762:10724`, `64762:11332`). The logo, description and tags come from Figma. The logo is a plain wordmark ("Roll" Teal 500, "Forward" Green 500; "Roll" turns `#E2F1F2` in dark mode), 245.34:32, and it fills the card's whole logo slot. `.plogo` uses `object-fit:contain`, because Figma's SVG has `preserveAspectRatio="none"` and would otherwise stretch on narrow cards.
 - Old URLs that are now dashboard sub-paths: the QC Platform tool link (`logging-platform…`) is correct as is.
 
 ## Design system
@@ -135,7 +137,7 @@ How the roles were assigned (light values come from the Figma frames; Figma has 
 - **Orbit product logos** (`NT Orbit<NAME>-Green font.svg`, new set since 3 Dec 2026): a small grey "NT" (`#9BB0B2`) above a Teal 500 ring that forms the "O", "rbit" in Teal 500 (the "i" dot is Red 600) and the product name with a red gradient.
   - The dark variant replaces every `fill="#357278"` (the ring and "rbit") with `#E2F1F2`. The grey "NT" stays as it is.
   - They're embedded as `<img src="data:image/svg+xml;base64,…">` rather than inline SVG, because the gradient ids would clash if inlined more than once.
-  - Aspect ratios: PDF 715:200, FLOW 861:200, DUTY 846:200, MATCH 964:200.
+  - Aspect ratios: PDF 715:200, FLOW 861:200, DUTY 846:200, MATCH 964:200. CrossCheck is 5.19:1 and RollForward 7.67:1. Neither is part of the Orbit set.
   - Heights: 32px on cards (`.plogo-md`) and 24px in the pinned and recent lists (`.plogo-sm`), per the Figma frames.
   - The logo is shown on its own, with no "Dashboard" text after it. The dashboard entries are told apart by the "Dashboards" module label under the logo (decided 3 Dec 2026; the `logoSuffix` option was removed).
 - **Favicon:** `Neo Tangent fav logo green.svg`, the NeoTangent mark in teal gradients.
